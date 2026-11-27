@@ -1,8 +1,8 @@
 # GRAVY RUN — a turkey escapes Thanksgiving dinner
 
-[![GRAVY RUN rank](https://make.fun/badge/turkey-run-game-01/rank)](https://make.fun/bounty/turkey-run-game-01)
-[![GRAVY RUN reward](https://make.fun/badge/turkey-run-game-01/reward)](https://make.fun/bounty/turkey-run-game-01)
-[![GRAVY RUN entries](https://make.fun/badge/turkey-run-game-01/entries)](https://make.fun/bounty/turkey-run-game-01)
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/WuYuanJie-211/turkey-run-game-01/rank.svg)](https://make.fun/bounty/turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/WuYuanJie-211/turkey-run-game-01/reward.svg)](https://make.fun/bounty/turkey-run-game-01)
 
 A top-down stealth-chase arena: you are the turkey, the farmer is coming
 with his cleaver, and the oven is already warm. Sneak through three rooms —
