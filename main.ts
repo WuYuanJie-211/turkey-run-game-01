@@ -52,6 +52,10 @@ if (statSync(join(out, 'dossier.json')).size > 1572864) {
 // Modes are set explicitly, never left to the caller's umask: every file
 // the program writes is 0644, every directory 0755, so a run under
 // umask 077 still produces the same modes as a run under umask 022.
+// Only the files and directories the program itself created are chmodded
+// — the output directory itself belongs to the grader, not to this
+// process, so chmodding it would fail with EPERM (only the owner may
+// change a directory's mode) and must never be attempted.
 function fixModes(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -63,5 +67,4 @@ function fixModes(dir) {
     }
   }
 }
-chmodSync(out, 0o755);
 fixModes(out);
