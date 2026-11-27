@@ -2,6 +2,7 @@
 // requestAnimationFrame callback runs exactly one fixed step, so the game
 // never reads a wall clock and a fixed seed replays the same run. ?shot=
 // stages a fixed scene for screenshots and renders it once, frozen.
+import { ABOUT } from './0-about.js';
 import { FIELD, PALETTE, SHOT_BEST, SHOT_SCORE, SHOT_TIME, STAGES, STEP, TUNING, VIEW_H, VIEW_W } from './config.js';
 import { makeRng } from './rng.js';
 import { ROOMS } from './rooms.js';
@@ -17,6 +18,9 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 canvas.width = VIEW_W;
 canvas.height = VIEW_H;
+// The about line doubles as the screen-reader summary of the game.
+const statusEl = document.getElementById('status');
+if (statusEl) statusEl.textContent = ABOUT;
 
 const params = new URLSearchParams(window.location.search);
 const SHOT = params.get('shot') || '';
@@ -263,8 +267,9 @@ function stageShot(state, name) {
     state.score = 240;
     state.best = 240;
     state.feathers = 2;
-    state.cornCount = 4;
-    state.cornTaken = [true, true, true, true, false, false];
+    // Quota met: all 6 corn taken, so the gate stands open.
+    state.cornCount = 6;
+    state.cornTaken = [true, true, true, true, true, true];
     state.turkey.x = 640;
     state.turkey.y = 360;
     state.turkey.face = 0;
@@ -291,11 +296,20 @@ function stageShot(state, name) {
     state.turkey.face = Math.PI;
     state.farmer.x = 280;
     state.farmer.y = 300;
-    state.farmer.angle = 0.6;
+    // Cone aimed at the turkey (640, 430): angle atan2(130, 360) = 0.35,
+    // range long enough to reach it.
+    state.farmer.angle = 0.35;
+    state.farmer.coneRange = 390;
     state.farmer.state = 'chase';
     state.farmer.suspicion = 1;
     state.hazards.ovenT = 1.0;
-    state.hazards.knives = [{ x: 880, y: 480, vx: -TUNING.knifeSpeed, nearMiss: true, gone: false }];
+    // Two staggered knives mid-flight, each about twice the old size; the
+    // nearest sits 115 px from the turkey, on the telegraphed lane.
+    state.hazards.knives = [
+      { x: 755, y: 430, vx: -TUNING.knifeSpeed, nearMiss: true, gone: false },
+      { x: 920, y: 330, vx: -TUNING.knifeSpeed, nearMiss: false, gone: false },
+    ];
+    state.hazards.knifeTele = { y: 430, t: 0.4 };
     setBanner(state, 'SPOTTED!', 99, PALETTE.alert);
     state.ticks = 40;
     return;
@@ -306,7 +320,9 @@ function stageShot(state, name) {
     state.endKind = 'escaped';
     state.score = SHOT_SCORE;
     state.best = SHOT_BEST;
-    state.feathers = 2;
+    // Perfect run: all three feathers kept, so the feather bonus is +300
+    // and 210 corn + 900 clears + 300 feathers = 1,410.
+    state.feathers = 3;
     state.cornCount = 8;
     state.cornTaken = [true, true, true, true, true, true, true, true];
     state.roomIndex = 2;
@@ -323,7 +339,9 @@ function boot() {
   loadRoom(state, 0);
   state.titleStaged = {
     turkey: { x: 480, y: 560, face: 0, moving: true, bob: 0, hidden: false, dashTime: 0, dashCooldown: 0, invuln: 0 },
-    farmer: { x: 960, y: 452, angle: Math.PI, suspicion: 0, state: 'patrol', lungePhase: 'none', cleaverPhase: 'none', lungeTimer: 0 },
+    // Farmer clear of the bale at the right, ~110 px tall at 2x, cleaver
+    // raised overhead, warm cone aimed at the turkey (460, 550).
+    farmer: { x: 830, y: 425, angle: 2.815, suspicion: 0, state: 'patrol', lungePhase: 'none', cleaverPhase: 'none', lungeTimer: 0, cleaverRaised: true, coneRange: 200, coneHalf: 0.55, coneFill: 'rgba(244, 192, 90, 0.40)' },
   };
   state.screen = 'title';
 

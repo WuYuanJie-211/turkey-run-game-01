@@ -162,9 +162,13 @@ function drawExit(ctx, room, unlocked, tick) {
     ctx.font = 'bold 15px Georgia, serif';
     ctx.fillText('EXIT OPEN!', x - 90, e.y - 52);
   } else {
+    // LOCKED in white with a dark ink outline, so it reads on cream tiles.
     ctx.fillStyle = PALETTE.cream;
-    ctx.font = 'bold 13px Georgia, serif';
+    ctx.font = 'bold 14px Georgia, serif';
     ctx.textAlign = 'center';
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 4;
+    ctx.strokeText('LOCKED', x - 40, e.y + 64);
     ctx.fillText('LOCKED', x - 40, e.y + 64);
   }
 }
@@ -241,24 +245,39 @@ function drawKnifeBlock(ctx, room, hz) {
   for (const k of hz.knives) {
     ctx.save();
     ctx.translate(k.x, k.y);
-    ctx.strokeStyle = 'rgba(198, 58, 44, 0.5)';
-    ctx.lineWidth = 4;
+    // Warm motion streak trailing behind the blade.
+    ctx.strokeStyle = 'rgba(226, 112, 30, 0.75)';
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(34, 0);
-    ctx.lineTo(70, 0);
+    ctx.moveTo(30, 0);
+    ctx.lineTo(110, 0);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(244, 192, 90, 0.6)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(-16, -4);
-    ctx.lineTo(16, 0);
-    ctx.lineTo(-16, 4);
+    ctx.moveTo(30, 0);
+    ctx.lineTo(88, 0);
+    ctx.stroke();
+    // Blade, about twice the old size: steel, pointed at the leading
+    // (left) edge, dark ink outline.
+    ctx.beginPath();
+    ctx.moveTo(-40, 0);
+    ctx.lineTo(8, -10);
+    ctx.lineTo(8, 10);
     ctx.closePath();
-    ctx.fillStyle = PALETTE.cream;
+    ctx.fillStyle = '#EDE6D6';
     ctx.fill();
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.stroke();
+    // Wooden handle trailing on the right.
     ctx.fillStyle = PALETTE.woodDark;
-    ctx.fillRect(16, -3, 8, 6);
+    ctx.beginPath();
+    ctx.roundRect(8, -6, 20, 12, 3);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3;
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -316,9 +335,20 @@ export function drawRoom(ctx, room, hz, state, tick) {
   ctx.fillStyle = PALETTE.sage;
   for (const d of room.decor) {
     if (d.kind === 'tree') {
+      // Filled canopy: a dark green mass with lighter foliage bumps and
+      // an ink rim, so it reads as a tree and not a hollow ring.
       ctx.beginPath();
       ctx.arc(d.x, d.y, 34, 0, Math.PI * 2);
+      ctx.fillStyle = '#4A5D2F';
       ctx.fill();
+      ctx.fillStyle = '#5E7A3A';
+      for (const [ox, oy, r] of [[-12, -8, 12], [10, -10, 11], [0, 8, 13]]) {
+        ctx.beginPath();
+        ctx.arc(d.x + ox, d.y + oy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 34, 0, Math.PI * 2);
       ctx.strokeStyle = PALETTE.ink;
       ctx.lineWidth = 3;
       ctx.stroke();
@@ -435,16 +465,16 @@ export function drawHud(ctx, state, stage, tick) {
   let pips = '';
   for (let i = 0; i < state.quota; i += 1) pips += i < state.cornCount ? '●' : '○';
   ctx.fillText(`CORN ${pips} ${state.cornCount}/${state.quota}`, 640, 52);
-  // Feathers, top-right.
+  // Feathers, top-right: ~30% larger so they read at thumbnail size.
   ctx.textAlign = 'right';
   ctx.font = 'bold 16px Georgia, serif';
   ctx.fillStyle = PALETTE.cream;
   ctx.fillText('FEATHERS', 1256, 22);
   for (let i = 0; i < 3; i += 1) {
-    const x = 1210 - i * 30;
+    const x = 1214 - i * 32;
     const y = 48;
     ctx.beginPath();
-    ctx.ellipse(x, y, 11, 6, -0.6, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 14, 8, -0.6, 0, Math.PI * 2);
     ctx.fillStyle = i < state.feathers ? PALETTE.alert : 'rgba(251, 239, 220, 0.25)';
     ctx.fill();
     ctx.strokeStyle = PALETTE.ink;
@@ -475,17 +505,22 @@ export function drawHud(ctx, state, stage, tick) {
   let hint = 'WASD / ARROWS MOVE · SHIFT DASH · HIDE IN THE HAY';
   if (state.turkey && state.turkey.hidden) hint = 'HIDDEN — STAY STILL, HE CANNOT SEE YOU';
   else if (state.cornCount >= state.quota) hint = 'EXIT OPEN — RUN FOR THE DOOR!';
-  else if (state.farmer && state.farmer.state === 'chase') hint = 'RUN! BREAK LINE OF SIGHT BEHIND HAY!';
+  else if (state.farmer && state.farmer.state === 'chase') {
+    // The kitchen hides behind crates, not hay: name the cover in the room.
+    const hasHay = state.room.cover.some((c) => c.kind === 'hay');
+    hint = hasHay ? 'RUN! BREAK LINE OF SIGHT BEHIND HAY!' : 'RUN! BREAK LINE OF SIGHT BEHIND THE CRATES!';
+  }
   ctx.fillText(hint, 1256, 676);
-  // Banner (SPOTTED! / stage clear / hunt).
+  // Banner (SPOTTED! / stage clear / hunt): small, tucked under the HUD
+  // strip, never covering the farmer or the turkey.
   if (state.banner && state.bannerT > 0) {
     ctx.textAlign = 'center';
-    ctx.font = 'bold 44px Georgia, serif';
+    ctx.font = 'bold 18px Georgia, serif';
     ctx.fillStyle = state.bannerColor || PALETTE.alert;
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 4;
     const bx = 640;
-    const by = 330;
+    const by = 100;
     ctx.strokeText(state.banner, bx, by);
     ctx.fillText(state.banner, bx, by);
     void tick;

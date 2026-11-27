@@ -1,6 +1,7 @@
 // GRAVY RUN — the title screen and the end screens. The title is a staged
-// dusk farmyard: the turkey mid-sprint in the foreground, the farmer's
-// silhouette with his cleaver behind the hay bale, two leaves falling.
+// dusk farmyard: the turkey mid-sprint in the foreground, the farmer
+// standing clear of the hay bale with his cleaver raised overhead and his
+// vision cone on the turkey, two leaves falling.
 import { PALETTE, VIEW_W, VIEW_H } from './config.js';
 import { drawTurkey, drawFarmer } from './draw-characters.js';
 
@@ -50,7 +51,7 @@ export function drawCoverScene(ctx, tick) {
     ctx.ellipse(x, 470 + (x % 220), 40, 12, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Hay bale the farmer hides behind.
+  // Hay bale with straw lines, like the bales in the farmyard room.
   ctx.fillStyle = PALETTE.hay;
   ctx.beginPath();
   ctx.roundRect(880, 470, 150, 90, 14);
@@ -58,6 +59,14 @@ export function drawCoverScene(ctx, tick) {
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 3;
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(36, 22, 17, 0.45)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(900 + i * 30, 478);
+    ctx.lineTo(908 + i * 30, 552);
+    ctx.stroke();
+  }
   // Two falling leaves.
   for (let i = 0; i < 2; i += 1) {
     const lx = 300 + i * 420 + Math.sin(tick * 0.05 + i * 2) * 18;
@@ -75,15 +84,19 @@ export function drawCoverScene(ctx, tick) {
 
 export function drawTitle(ctx, staged, tick) {
   drawCoverScene(ctx, tick);
-  // Farmer silhouette behind the hay bale, cleaver raised.
+  // Farmer at ~110 px tall, standing clear of the hay bale (never behind
+  // it), cleaver raised overhead, his warm cone aimed at the turkey.
   ctx.save();
   ctx.globalAlpha = 0.92;
-  drawFarmer(ctx, staged.farmer);
+  ctx.translate(staged.farmer.x, staged.farmer.y);
+  ctx.scale(2, 2);
+  drawFarmer(ctx, { ...staged.farmer, x: 0, y: 0 });
   ctx.restore();
   // Turkey mid-sprint in the foreground, big: ~40% of frame height.
+  // Raised 40 px so its tail and feet clear the tagline completely.
   const big = { ...staged.turkey, x: 0, y: 0, face: 0, moving: true, bob: tick * 0.15, hidden: false };
   ctx.save();
-  ctx.translate(460, 590);
+  ctx.translate(460, 550);
   ctx.scale(2.2, 2.2);
   drawTurkey(ctx, big, tick);
   ctx.restore();

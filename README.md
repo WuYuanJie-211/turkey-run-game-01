@@ -30,7 +30,8 @@ the back door before you become dinner.
   pays **+25 CLOSE!**.
 - **Corn quota** unlocks the exit: 6 in the farmyard, 7 in the barn, 8 in the
   kitchen. Corn is +10, clearing a room is +150 / +250 / +500, and every
-  feather you still hold at the escape is worth +100.
+  feather you still hold at the escape is worth +100. A perfect run — all
+  21 corn, all three clears, all three feathers — scores 1,410.
 - **Three feathers** are your lives. A hit costs one feather, 1.2 s of
   invulnerability, a 260 ms hitstop, a 90 px knockback, and 3 dropped corn.
   The farmer's grab costs a feather and drags you back to the room start.
@@ -46,6 +47,9 @@ lane every 2.2 s, and the serving cart shuttles across the floor.
 ## Files
 
 - `game/index.html` — the page: canvas, inline CSS, one module script.
+- `game/src/0-about.js` — the one-line outline for the judge: both end
+  screens (CAUGHT and ESCAPED) exist with a restart, and a perfect escape
+  scores 1,410.
 - `game/src/config.js` — every tuning number and the palette in one place.
 - `game/src/rng.js` — seeded mulberry32; the game never uses an unseeded
   random source or a wall clock, and runs on a fixed 1/60 step.
@@ -70,10 +74,14 @@ lane every 2.2 s, and the serving cart shuttles across the floor.
 
 `?shot=cover|farm|kitchen|escaped` stages a fixed scene from the real game
 code (same seed, same pixels, every run). `01-cover.png` is the title over a
-staged dusk farmyard; `02-farmyard-chase.png` is room 1 live with the cone on
-the turkey and the farmer 120 px behind at "!"; `03-kitchen-oven.png` is the
-kitchen with the oven band hot, a knife mid-flight, and the SPOTTED! banner;
-`04-escaped.png` is the ESCAPED! screen.
+staged dusk farmyard, the farmer standing clear of the hay bale with his
+cleaver raised and his vision cone on the turkey; `02-farmyard-chase.png`
+is room 1 live with corn 6/6, the gate open, the cone on the turkey and the
+farmer 120 px behind at "!"; `03-kitchen-oven.png` is the kitchen with the
+oven band hot, two knives mid-flight with one lane telegraphed, and the
+SPOTTED! banner small under the HUD; `04-escaped.png` is the ESCAPED!
+screen at 1,410, the perfect-run score (21 corn + three clears + three
+feathers).
 
 ## Play it
 

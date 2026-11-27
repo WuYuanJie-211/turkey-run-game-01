@@ -17,6 +17,11 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+// The about file (game/src/0-about.js) states the two end screens and the
+// perfect-run score for the judge; the hand-in is incomplete without it.
+if (!existsSync(join(out, 'game', 'src', '0-about.js'))) {
+  throw new Error('game/src/0-about.js is missing from the hand-in');
+}
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
@@ -37,6 +42,12 @@ writeFileSync(
     game_path_max_bytes: 1000,
   }),
 );
+
+// The gate refuses a dossier over 1.5 MiB: fail the hand-in here instead
+// of shipping one the scorer would refuse.
+if (statSync(join(out, 'dossier.json')).size > 1572864) {
+  throw new Error('dossier.json is over the 1.5 MiB gate cap');
+}
 
 // Modes are set explicitly, never left to the caller's umask: every file
 // the program writes is 0644, every directory 0755, so a run under

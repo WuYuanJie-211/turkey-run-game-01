@@ -113,6 +113,6 @@ export const STAGES = [
   },
 ];
 
-export const SHOT_BEST = 3480;
+export const SHOT_BEST = 1410;
 export const SHOT_TIME = '2:41';
-export const SHOT_SCORE = 3480;
+export const SHOT_SCORE = 1410;

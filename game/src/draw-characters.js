@@ -102,15 +102,17 @@ export function drawFarmer(ctx, f) {
   ctx.save();
   ctx.translate(f.x + stumble, f.y);
   // Vision cone: butter at low opacity, red and pulsing when suspicious.
+  // Staged shots may override the range, half-angle and fill so the cone
+  // clearly reaches the turkey it is aimed at.
   ctx.save();
   ctx.rotate(f.angle);
-  const range = 220;
-  const half = 0.7;
+  const range = f.coneRange || 220;
+  const half = f.coneHalf || 0.7;
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.arc(0, 0, range, -half, half);
   ctx.closePath();
-  ctx.fillStyle = f.suspicion >= 0.35 ? PALETTE.coneHot : PALETTE.cone;
+  ctx.fillStyle = f.coneFill || (f.suspicion >= 0.35 ? PALETTE.coneHot : PALETTE.cone);
   ctx.fill();
   ctx.restore();
   // Body: overalls.
@@ -157,21 +159,58 @@ export function drawFarmer(ctx, f) {
   ctx.ellipse(0, -11, 7, 2.5, 0, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.ink;
   ctx.fill();
-  // Cleaver in the right hand.
-  const cx = 20;
-  const cy = 6;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(flash ? -0.5 : 0.25);
-  ctx.beginPath();
-  ctx.rect(-2, -4, 16, 12);
-  ctx.fillStyle = PALETTE.cream;
-  ctx.fill();
-  ink(ctx);
-  ctx.stroke();
-  ctx.fillStyle = PALETTE.woodDark;
-  ctx.fillRect(-8, 0, 7, 4);
-  ctx.restore();
+  // Cleaver: raised overhead on the cover (real steel blade above a
+  // wooden handle, arm up), in the hand at his side everywhere else.
+  if (f.cleaverRaised) {
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(10, -2);
+    ctx.lineTo(20, -38);
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.sage;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(10, -2);
+    ctx.lineTo(20, -38);
+    ctx.stroke();
+    blob(ctx, 20, -40, 5, 5, PALETTE.butter);
+    ctx.save();
+    ctx.translate(20, -40);
+    ctx.rotate(0.15);
+    ctx.fillStyle = PALETTE.woodDark;
+    ctx.beginPath();
+    ctx.roundRect(-3, -18, 6, 18, 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-8, -44);
+    ctx.lineTo(8, -44);
+    ctx.lineTo(8, -20);
+    ctx.lineTo(-8, -20);
+    ctx.closePath();
+    ctx.fillStyle = '#EDE6D6';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    const cx = 20;
+    const cy = 6;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(flash ? -0.5 : 0.25);
+    ctx.beginPath();
+    ctx.rect(-2, -4, 16, 12);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fill();
+    ink(ctx);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.woodDark;
+    ctx.fillRect(-8, 0, 7, 4);
+    ctx.restore();
+  }
   if (flash) {
     ctx.beginPath();
     ctx.arc(0, -8, 24, 0, Math.PI * 2);
